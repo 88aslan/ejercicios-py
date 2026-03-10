@@ -1,0 +1,224 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+
+\geometry{letterpaper, margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2,
+	language=Python
+}
+
+\lstset{style=mystyle}
+
+\title{Ejercicio de Figuras Geométricas\\[0.5cm]\large Calculadora de Áreas}
+\author{Juan Manuel Padilla Delgado \\ \small Programación I}
+\date{Marzo 10 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	Este documento presenta la solución a un ejercicio de programación que consiste en calcular el área de 4 figuras geométricas utilizando funciones definidas en un módulo separado.
+\end{abstract}
+
+\section{Desarrollo de la Solución}
+
+\subsection{Análisis del Problema}
+El ejercicio requiere:
+\begin{itemize}
+	\item Calcular el área de 4 figuras geométricas (cuadrado, círculo, triángulo y rectángulo)
+	\item Cada figura debe tener su propia función para calcular el área
+	\item Las funciones deben estar en un archivo .py separado del programa principal
+	\item Cada función debe recibir los parámetros necesarios y devolver el área calculada
+	\item El programa principal debe imprimir el área de cada figura
+	\item Incluir validación de datos para asegurar valores positivos
+\end{itemize}
+
+\subsection{Diseño de la Solución}
+Para resolver el problema se diseñó un programa con la siguiente estructura:
+
+\begin{enumerate}
+	\item \textbf{Módulo de figuras (figuras.py):} Contiene las funciones específicas para cada cálculo:
+		\begin{itemize}
+			\item \texttt{area\_cuadrado(lado)}: Calcula el área de un cuadrado
+			\item \texttt{area\_circulo(radio)}: Calcula el área de un círculo usando math.pi
+			\item \texttt{area\_triangulo(base, altura)}: Calcula el área de un triángulo
+			\item \texttt{area\_rectangulo(base, altura)}: Calcula el área de un rectángulo
+		\end{itemize}
+
+	\item \textbf{Programa principal (main.py):} 
+		\begin{itemize}
+			\item Importa el módulo figuras
+			\item Solicita los datos al usuario con validación
+			\item Llama a las funciones correspondientes
+			\item Muestra los resultados de forma organizada
+		\end{itemize}
+
+	\item \textbf{Función de validación:} Se implementó \texttt{validar\_numero\_positivo()} para asegurar que todas las entradas sean números positivos.
+\end{enumerate}
+
+\subsection{Implementación en Python}
+A continuación se presenta el código completo de la solución:
+
+\subsubsection{Archivo figuras.py}
+\begin{lstlisting}
+	import math
+
+	def area_cuadrado(lado):
+	return lado * lado
+
+	def area_circulo(radio):
+	return math.pi * radio * radio
+
+	def area_triangulo(base, altura):
+	return (base * altura) / 2
+
+	def area_rectangulo(base, altura):
+	return base * altura
+\end{lstlisting}
+
+\subsubsection{Archivo main.py}
+\begin{lstlisting}
+	import figuras
+
+	def validar_numero_positivo(mensaje):
+	while True:
+	try:
+	valor = float(input(mensaje))
+	if valor > 0:
+	return valor
+	else:
+	print("Error: El valor debe ser positivo")
+	except ValueError:
+	print("Error: Debe ingresar un numero valido")
+
+	def main():
+	print("=" * 60)
+	print("CALCULADORA DE AREAS DE FIGURAS GEOMETRICAS")
+	print("=" * 60)
+
+	print("\n--- CUADRADO ---")
+	lado = validar_numero_positivo("Ingrese el lado del cuadrado: ")
+	area_cuad = figuras.area_cuadrado(lado)
+	print(f"El area del cuadrado es: {area_cuad:.2f}")
+
+	print("\n--- CIRCULO ---")
+	radio = validar_numero_positivo("Ingrese el radio del circulo: ")
+	area_circ = figuras.area_circulo(radio)
+	print(f"El area del circulo es: {area_circ:.2f}")
+
+	print("\n--- TRIANGULO ---")
+	base_tri = validar_numero_positivo("Ingrese la base del triangulo: ")
+	altura_tri = validar_numero_positivo("Ingrese la altura del triangulo: ")
+	area_tri = figuras.area_triangulo(base_tri, altura_tri)
+	print(f"El area del triangulo es: {area_tri:.2f}")
+
+	print("\n--- RECTANGULO ---")
+	base_rec = validar_numero_positivo("Ingrese la base del rectangulo: ")
+	altura_rec = validar_numero_positivo("Ingrese la altura del rectangulo: ")
+	area_rec = figuras.area_rectangulo(base_rec, altura_rec)
+	print(f"El area del rectangulo es: {area_rec:.2f}")
+
+	print("\n" + "=" * 60)
+	print("RESUMEN DE AREAS CALCULADAS")
+	print("=" * 60)
+	print(f"Cuadrado: {area_cuad:.2f}")
+	print(f"Circulo: {area_circ:.2f}")
+	print(f"Triangulo: {area_tri:.2f}")
+	print(f"Rectangulo: {area_rec:.2f}")
+	print("=" * 60)
+
+	if __name__ == "__main__":
+	main()
+\end{lstlisting}
+
+\subsection{Ejecución y Pruebas}
+El programa se ejecutó con diferentes conjuntos de datos para verificar su correcto funcionamiento:
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{ejecucion_figuras.png}
+	\caption{Ejecución del programa con valores de prueba}
+	\label{fig:ejecucion}
+\end{figure}
+
+\section{Dificultades Encontradas}
+
+Durante el desarrollo del ejercicio se presentaron dificultades que fueron evaluadas en una escala de 1 a 10, donde 1 representa "sin ninguna dificultad" y 10 representa "extremadamente difícil". 
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|m{5cm}|c|m{8cm}|}
+		\hline
+		\textbf{Dificultad} & \textbf{Rating} & \textbf{Solución} \\
+		\hline
+		Separación en módulos & 1 & Se crearon dos archivos .py y se utilizó la instrucción \texttt{import} para conectar el módulo de funciones con el programa principal. \\
+		\hline
+		Validación de datos & 1 & Se implementó una función reutilizable \texttt{validar\_numero\_positivo()} que maneja excepciones y garantiza entradas válidas. \\
+		\hline
+		Cálculos matemáticos & 1 & Se utilizó el módulo \texttt{math} para el valor de π y fórmulas geométricas básicas. \\
+		\hline
+		Formato de salida & 1 & Se emplearon caracteres de separación y formato de números con dos decimales para una presentación clara. \\
+		\hline
+		Manejo de múltiples parámetros & 1 & Las funciones de triángulo y rectángulo reciben dos parámetros sin complicación adicional. \\
+		\hline
+	\end{tabular}
+	\caption{Tabla de dificultades con ratings}
+	\label{tab:dificultades}
+\end{table}
+
+\subsection{Análisis de los Ratings}
+Todos los aspectos del desarrollo recibieron una calificación de 1 en la escala de dificultad debido a:
+
+\begin{itemize}
+	\item \textbf{Conceptos fundamentales:} El ejercicio utiliza operaciones aritméticas básicas y funciones simples.
+
+	\item \textbf{Estructura clara:} La separación en módulos es un concepto straightforward en Python.
+
+	\item \textbf{Validación reutilizable:} La función de validación implementada sirve para todas las entradas sin necesidad de código repetitivo.
+
+	\item \textbf{Formato establecido:} El formato de salida del ejercicio anterior sirvió como plantilla.
+
+	\item \textbf{Documentación disponible:} Las fórmulas geométricas y su implementación en Python están ampliamente documentadas.
+\end{itemize}
+
+\section{Conclusiones}
+El programa desarrollado cumple satisfactoriamente con todos los requisitos del ejercicio: calcula áreas de 4 figuras geométricas usando funciones especializadas en un módulo separado, incluye validación robusta de datos y presenta los resultados de manera clara y organizada.
+
+La separación en módulos (figuras.py y main.py) demuestra buenas prácticas de programación al separar la lógica de cálculo de la interfaz con el usuario. Esto facilita el mantenimiento y la reutilización del código.
+
+La función de validación implementada hace el programa robusto frente a entradas incorrectas, asegurando que solo se procesen números positivos válidos.
+
+La evaluación de dificultades con rating 1 confirma que el ejercicio es apropiado para reforzar conceptos fundamentales de programación como modularización, funciones, importación de módulos y validación de datos, sin presentar obstáculos significativos para su realización.
+
+Este ejercicio permitió practicar conceptos importantes de programación como la creación de módulos, la reutilización de código mediante funciones y el manejo de entradas de usuario, aplicados a problemas geométricos de la vida cotidiana.
+
+\end{document}

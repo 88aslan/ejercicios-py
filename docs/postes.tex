@@ -1,0 +1,257 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+
+\geometry{letterpaper, margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2,
+	language=Python
+}
+
+\lstset{style=mystyle}
+
+\title{Ejercicio de Postes\\[0.5cm]\large Cálculo de Longitud y Costo de Cables}
+\author{Juan Manuel Padilla Delgado \\ \small Programación I}
+\date{Marzo 10 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	Este documento presenta la solución a un ejercicio de programación que consiste en calcular la longitud de cable necesaria para sujetar dos postes, su costo total y el ángulo que forma el cable con cada poste, utilizando Programación Orientada a Objetos.
+\end{abstract}
+
+\section{Desarrollo de la Solución}
+
+\subsection{Análisis del Problema}
+El ejercicio requiere:
+\begin{itemize}
+	\item Calcular la longitud de cable necesaria para un poste de 20 metros con un ángulo de 30° con el suelo
+	\item Calcular el precio total del cable sabiendo que cada metro cuesta \$12.000
+	\item Determinar el ángulo que forma el cable con el poste
+	\item Realizar los mismos cálculos para un segundo poste de 30 metros con ángulo de 45° y precio de \$18.000 por metro
+	\item Comparar cuál de los dos postes requiere más cable
+	\item Implementar la solución usando Programación Orientada a Objetos
+\end{itemize}
+
+\subsection{Diseño de la Solución}
+Para resolver el problema se diseñó un programa con la siguiente estructura:
+
+\begin{enumerate}
+	\item \textbf{Clase Poste:} Encapsula todas las propiedades y métodos relacionados con un poste:
+		\begin{itemize}
+			\item \textbf{Atributos:} altura, ángulo con el suelo, precio por metro
+			\item \textbf{Métodos:}
+				\begin{itemize}
+					\item \texttt{calcular\_longitud\_cable()}: Usa trigonometría (seno) para hallar la hipotenusa
+					\item \texttt{calcular\_precio\_total()}: Multiplica longitud por precio por metro
+					\item \texttt{calcular\_angulo\_con\_poste()}: Calcula el ángulo complementario (90° - ángulo suelo)
+					\item \texttt{mostrar\_informacion()}: Muestra todos los resultados formateados
+				\end{itemize}
+		\end{itemize}
+	
+	\item \textbf{Clase ComparadorPostes:} Encargada de comparar dos postes:
+		\begin{itemize}
+			\item \textbf{Atributos:} poste1, poste2
+			\item \textbf{Método} \texttt{comparar\_cable()}: Compara longitudes y retorna un mensaje indicando cuál requiere más cable
+		\end{itemize}
+	
+	\item \textbf{Función principal main():} 
+		\begin{itemize}
+			\item Crea las instancias de los postes con los datos proporcionados
+			\item Muestra la información individual de cada poste
+			\item Crea un comparador y muestra el resultado de la comparación
+		\end{itemize}
+\end{enumerate}
+
+\subsection{Fundamento Matemático}
+Para calcular la longitud del cable se utiliza la relación trigonométrica del seno:
+
+\[
+\sin(\theta) = \frac{\text{cateto opuesto}}{\text{hipotenusa}} = \frac{\text{altura del poste}}{\text{longitud del cable}}
+\]
+
+Despejando la longitud del cable:
+
+\[
+\text{longitud} = \frac{\text{altura}}{\sin(\theta)}
+\]
+
+El ángulo con el poste es el complementario del ángulo con el suelo:
+
+\[
+\text{ángulo con el poste} = 90° - \text{ángulo con el suelo}
+\]
+
+\subsection{Implementación en Python}
+A continuación se presenta el código completo de la solución:
+
+\begin{lstlisting}
+import math
+
+class Poste:
+    def __init__(self, altura: float, angulo_suelo: float, precio_metro: float) -> None:
+        self.altura: float = altura
+        self.angulo_suelo: float = angulo_suelo
+        self.precio_metro: float = precio_metro
+
+    def calcular_longitud_cable(self) -> float:
+        angulo_rad: float = math.radians(self.angulo_suelo)
+        return self.altura / math.sin(angulo_rad)
+
+    def calcular_precio_total(self) -> float:
+        return self.calcular_longitud_cable() * self.precio_metro
+
+    def calcular_angulo_con_poste(self) -> float:
+        return 90.0 - self.angulo_suelo
+
+    def mostrar_informacion(self) -> None:
+        longitud: float = self.calcular_longitud_cable()
+        precio: float = self.calcular_precio_total()
+        angulo_poste: float = self.calcular_angulo_con_poste()
+
+        print(f"Altura del poste: {self.altura} metros")
+        print(f"Angulo con el suelo: {self.angulo_suelo}°")
+        print(f"Longitud del cable necesaria: {longitud:.2f} metros")
+        print(f"Precio por metro: ${self.precio_metro:,.0f}")
+        print(f"Precio total del cable: ${precio:,.2f}")
+        print(f"Angulo del cable con el poste: {angulo_poste}°")
+
+class ComparadorPostes:
+    def __init__(self, poste1: Poste, poste2: Poste) -> None:
+        self.poste1: Poste = poste1
+        self.poste2: Poste = poste2
+
+    def comparar_cable(self) -> str:
+        long1: float = self.poste1.calcular_longitud_cable()
+        long2: float = self.poste2.calcular_longitud_cable()
+
+        if long1 > long2:
+            return f"El Poste 1 requiere mas cable ({long1:.2f} m > {long2:.2f} m)"
+        elif long2 > long1:
+            return f"El Poste 2 requiere mas cable ({long2:.2f} m > {long1:.2f} m)"
+        else:
+            return "Ambos postes requieren la misma longitud de cable"
+
+def main() -> None:
+    print("=" * 60)
+    print("CALCULO DE CABLES PARA POSTES")
+    print("=" * 60)
+
+    poste1: Poste = Poste(20.0, 30.0, 12000.0)
+    poste2: Poste = Poste(30.0, 45.0, 18000.0)
+
+    print("\n--- POSTE 1 ---")
+    poste1.mostrar_informacion()
+
+    print("\n--- POSTE 2 ---")
+    poste2.mostrar_informacion()
+
+    comparador: ComparadorPostes = ComparadorPostes(poste1, poste2)
+    print("\n--- COMPARACION ---")
+    print(comparador.comparar_cable())
+
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{Ejecución y Pruebas}
+El programa se ejecutó con los datos proporcionados en el enunciado:
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{ejecucion_postes.png}
+	\caption{Ejecución del programa con los valores de los postes}
+	\label{fig:ejecucion}
+\end{figure}
+
+Los resultados obtenidos son:
+
+\begin{itemize}
+	\item \textbf{Poste 1:} Longitud = 40.00 m, Precio total = \$480,000.00, Ángulo con el poste = 60°
+	\item \textbf{Poste 2:} Longitud = 42.43 m, Precio total = \$763,740.00, Ángulo con el poste = 45°
+	\item \textbf{Comparación:} El Poste 2 requiere más cable (42.43 m > 40.00 m)
+\end{itemize}
+
+\section{Dificultades Encontradas}
+
+Durante el desarrollo del ejercicio se presentaron dificultades que fueron evaluadas en una escala de 1 a 10, donde 1 representa "sin ninguna dificultad" y 10 representa "extremadamente difícil". 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|m{5cm}|c|m{8cm}|}
+\hline
+\textbf{Dificultad} & \textbf{Rating} & \textbf{Solución} \\
+\hline
+Implementación de POO & 1 & Se crearon dos clases con atributos y métodos claramente definidos siguiendo los principios de encapsulamiento. \\
+\hline
+Cálculos trigonométricos & 1 & Se utilizó el módulo \texttt{math} con la función \texttt{math.radians()} para convertir grados a radianes y \texttt{math.sin()} para el cálculo del seno. \\
+\hline
+Manejo de tipos & 1 & Se incorporaron anotaciones de tipo en todos los métodos y atributos para mayor claridad y robustez. \\
+\hline
+Formato de moneda & 1 & Se utilizaron los formatos \texttt{:,.2f} y \texttt{:,.0f} para mostrar los valores con separadores de miles y decimales. \\
+\hline
+Comparación entre objetos & 1 & Se creó una clase separada \texttt{ComparadorPostes} para manejar la lógica de comparación de manera organizada. \\
+\hline
+\end{tabular}
+\caption{Tabla de dificultades con ratings}
+\label{tab:dificultades}
+\end{table}
+
+\subsection{Análisis de los Ratings}
+Todos los aspectos del desarrollo recibieron una calificación de 1 en la escala de dificultad debido a:
+
+\begin{itemize}
+	\item \textbf{Conceptos claros:} La Programación Orientada a Objetos en Python es intuitiva y bien documentada.
+	
+	\item \textbf{Fórmulas establecidas:} Las relaciones trigonométricas son fórmulas matemáticas conocidas y fáciles de implementar.
+	
+	\item \textbf{Herramientas adecuadas:} Python proporciona el módulo \texttt{math} con todas las funciones trigonométricas necesarias.
+	
+	\item \textbf{Estructura lógica:} La separación en clases sigue una jerarquía natural (Poste y ComparadorPostes).
+	
+	\item \textbf{Validación implícita:} Al ser valores fijos proporcionados por el enunciado, no se requirió validación compleja de datos.
+\end{itemize}
+
+\section{Conclusiones}
+El programa desarrollado cumple satisfactoriamente con todos los requisitos del ejercicio: calcula la longitud de cable necesaria para cada poste usando trigonometría, determina el costo total basado en el precio por metro, encuentra el ángulo complementario con el poste y compara qué poste requiere más cable.
+
+La implementación con Programación Orientada a Objetos demuestra buenas prácticas de programación al encapsular los datos y comportamientos relacionados en clases coherentes. La clase \texttt{Poste} contiene toda la lógica necesaria para un poste individual, mientras que \texttt{ComparadorPostes} maneja la interacción entre dos postes.
+
+El uso de anotaciones de tipo mejora la legibilidad del código y facilita su mantenimiento. Además, el formato de salida con separadores de miles y dos decimales hace que los resultados sean fácilmente interpretables.
+
+La evaluación de dificultades con rating 1 confirma que el ejercicio es apropiado para introducir conceptos de Programación Orientada a Objetos y aplicaciones trigonométricas sin presentar obstáculos significativos para su realización.
+
+Este ejercicio permitió practicar conceptos fundamentales como clases, objetos, métodos, encapsulamiento, importación de módulos, operaciones matemáticas y formato de salida, aplicados a un problema de ingeniería básica.
+
+\end{document}

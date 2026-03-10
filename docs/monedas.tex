@@ -1,0 +1,183 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{letterpaper, margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2,
+	language=Python
+}
+
+\lstset{style=mystyle}
+
+\title{Ejercicio de Monedas\\[0.5cm]\large Contador y Clasificador de Monedas}
+\author{Juan Manuel Padilla Delgado \\ \small Programación I}
+\date{Marzo 10 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	Este documento presenta la solución a un ejercicio de programación que consiste en simular un contador y clasificador de monedas.
+\end{abstract}
+
+\section{Desarrollo de la Solución}
+
+\subsection{Análisis del Problema}
+El ejercicio requiere:
+\begin{itemize}
+	\item Leer 10 valores de monedas ingresados por el usuario
+	\item Calcular el valor total acumulado
+	\item Contar monedas de \$500 y \$1000 específicamente
+	\item Detectar y contar monedas con valores no válidos (cualquier valor diferente a las denominaciones existentes en el sistema monetario colombiano)
+	\item Mostrar los resultados al final
+\end{itemize}
+
+\subsection{Diseño de la Solución}
+Para resolver el problema se diseñó un programa con la siguiente estructura:
+
+\begin{enumerate}
+	\item \textbf{Inicialización de variables:} Se crean contadores para cada tipo de moneda y para monedas inválidas, además de un acumulador para el total.
+
+	\item \textbf{Ciclo de 10 iteraciones:} Se utiliza un bucle \texttt{for} para solicitar exactamente 10 valores de monedas.
+
+	\item \textbf{Validación de datos:} Cada valor ingresado se valida para asegurar que sea numérico y positivo.
+
+	\item \textbf{Clasificación:} Según el valor ingresado, se incrementa el contador correspondiente:
+		\begin{itemize}
+			\item Si es \$500 → contador\_500 +1
+			\item Si es \$1000 → contador\_1000 +1
+			\item Si es cualquier otro valor positivo → contador\_invalidas +1
+		\end{itemize}
+
+	\item \textbf{Acumulación:} El valor de la moneda se suma al total general.
+
+	\item \textbf{Presentación de resultados:} Al finalizar las 10 iteraciones, se muestran:
+		\begin{itemize}
+			\item Valor total acumulado
+			\item Cantidad de monedas de \$500
+			\item Cantidad de monedas de \$1000
+			\item Cantidad de monedas con valores no válidos
+		\end{itemize}
+\end{enumerate}
+
+\subsection{Implementación en Python}
+A continuación se presenta el código completo de la solución:
+
+\begin{lstlisting}
+def validar_moneda(valor):
+    denominaciones_validas = [50, 100, 200, 500, 1000]
+    return valor in denominaciones_validas
+
+def procesar_monedas():
+    print("=" * 60)
+    print("EJERCICIO DE MONEDAS")
+    print("=" * 60)
+    print("Denominaciones válidas: $50, $100, $200, $500, $1000")
+    print("-" * 60)
+
+    total = 0
+    monedas_500 = 0
+    monedas_1000 = 0
+    intentos_invalidos = 0
+    monedas_procesadas = 0
+
+    while monedas_procesadas < 10:
+        try:
+            valor = float(input(f"Ingrese el valor de la moneda {monedas_procesadas + 1}: $"))
+
+            if validar_moneda(valor):
+                total += valor
+                if valor == 500:
+                    monedas_500 += 1
+                elif valor == 1000:
+                    monedas_1000 += 1
+                monedas_procesadas += 1
+                print(f"Moneda válida: ${valor:,.0f}")
+            else:
+                intentos_invalidos += 1
+                print(f"Moneda no válida: ${valor:,.0f}")
+                print("Denominaciones válidas: $50, $100, $200, $500, $1000")
+
+        except ValueError:
+            intentos_invalidos += 1
+            print("Error: Debe ingresar un número válido")
+
+    print("\n" + "=" * 60)
+    print("RESULTADOS")
+    print("=" * 60)
+    print(f"a. Valor total en monedas: ${total:,.2f}")
+    print(f"b. Monedas de $500: {monedas_500}")
+    print(f"   Monedas de $1000: {monedas_1000}")
+    print(f"c. Intentos de monedas no válidas: {intentos_invalidos}")
+    print("=" * 60)
+
+    return {
+        'total': total,
+        'monedas_500': monedas_500,
+        'monedas_1000': monedas_1000,
+        'invalidos': intentos_invalidos
+    }
+
+if __name__ == "__main__":
+    resultados = procesar_monedas()
+    print ("\n" + "=" * 60)
+    print("RESUMEN FINAL")
+    print("=" * 60)
+    print(f"Total acumulado: ${resultados['total']:,.2f}")
+    print(f"Monedas de $500: {resultados['monedas_500']}")
+    print(f"Monedas de $1000: {resultados['monedas_1000']}")
+    print(f"Intentos de monedas no válidas: {resultados['invalidos']}")
+    print("=" * 60)
+\end{lstlisting}
+
+\subsection{Ejecución y Pruebas}
+El programa se ejecutó con diferentes conjuntos de datos para verificar su correcto funcionamiento:
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{ejecucion_monedas.png}
+	\caption{Ejecución del programa con valores de prueba}
+	\label{fig:ejecucion}
+\end{figure}
+
+\section{Dificultades Encontradas}
+
+Durante el desarrollo del ejercicio se presentaron dificultades que fueron evaluadas en una escala de 1 a 10, donde 1 representa "sin ninguna dificultad" y 10 representa "extremadamente difícil". \\
+
+El rating dado fue de \textbf{1}, lo que indica que el ejercicio se realizó sin enfrentar obstáculos significativos. Esto se debe a que el problema es directo y se basa en conceptos básicos de programación como ciclos, condicionales y manejo de excepciones, los cuales ya habían sido practicados previamente.
+
+\section{Conclusiones}
+El programa desarrollado cumple satisfactoriamente con todos los requisitos del ejercicio: lee exactamente 10 valores de monedas, calcula el total, cuenta las monedas de \$500 y \$1000, y detecta monedas con valores no válidos. La implementación incluye manejo de errores y validación de datos, lo que hace el programa robusto frente a entradas incorrectas.
+
+La evaluación de dificultades con rating 1 confirma que el ejercicio es apropiado para reforzar conceptos fundamentales de programación sin presentar obstáculos significativos para su realización.
+
+Este ejercicio permitió practicar conceptos fundamentales de programación como ciclos, condicionales, manejo de excepciones y entrada/salida de datos, aplicados a un problema de la vida cotidiana.
+\end{document}

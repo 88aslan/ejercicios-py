@@ -1,0 +1,388 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+
+\geometry{letterpaper, margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{backcolour},   
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{magenta},
+	numberstyle=\tiny\color{codegray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2,
+	language=Python
+}
+
+\lstset{style=mystyle}
+
+\title{Ejercicio de Gestión de Ingenieros\\[0.5cm]\large Sistema de Cálculo de Salarios con Penalizaciones}
+\author{Juan Manuel Padilla Delgado \\ \small Programación I}
+\date{Marzo 10 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	Este documento presenta la solución a un ejercicio de programación que consiste en desarrollar un sistema de gestión para ingenieros, donde se calculan salarios basados en funcionalidades desarrolladas, con penalizaciones por funcionalidades devueltas y bugs reportados. El sistema incluye un menú interactivo para administrar ingenieros, funcionalidades y bugs.
+\end{abstract}
+
+\section{Desarrollo de la Solución}
+
+\subsection{Análisis del Problema}
+El ejercicio requiere desarrollar un sistema de gestión para ingenieros con las siguientes características:
+
+\begin{itemize}
+	\item \textbf{Valor base:} Cada funcionalidad tiene un valor de \$10
+	
+	\item \textbf{Penalizaciones por funcionalidades devueltas:}
+		\begin{itemize}
+			\item Menos de 3 funcionalidades devueltas: se disminuye \$2 por cada una
+			\item Entre 4 y 6 funcionalidades devueltas: se disminuye \$3 por cada una
+			\item Más de 6 funcionalidades devueltas: se disminuye \$4 por cada una
+		\end{itemize}
+	
+	\item \textbf{Penalizaciones por bugs según complejidad:}
+		\begin{itemize}
+			\item Complejidad A: 10\% del valor de la funcionalidad (\$1)
+			\item Complejidad B: 30\% del valor de la funcionalidad (\$3)
+			\item Complejidad C: 50\% del valor de la funcionalidad (\$5)
+		\end{itemize}
+	
+	\item \textbf{Funcionalidades del sistema:}
+		\begin{itemize}
+			\item Gestionar 2 ingenieros
+			\item Calcular el salario de cada ingeniero al final del mes
+			\item Determinar qué ingeniero ganó más
+			\item Interfaz de menú para administrar el sistema
+		\end{itemize}
+\end{itemize}
+
+\subsection{Diseño de la Solución}
+Para resolver el problema se diseñó un sistema orientado a objetos con la siguiente estructura:
+
+\begin{enumerate}
+	\item \textbf{Clase Funcionalidad:} Representa una funcionalidad desarrollada
+		\begin{itemize}
+			\item \textbf{Atributos:} id, valor\_base, esta\_devuelta, lista de bugs
+		\end{itemize}
+	
+	\item \textbf{Clase Bug:} Representa un bug encontrado en una funcionalidad
+		\begin{itemize}
+			\item \textbf{Atributos:} id, complejidad (A, B o C)
+		\end{itemize}
+	
+	\item \textbf{Clase Ingeniero:} Gestiona la información de cada ingeniero
+		\begin{itemize}
+			\item \textbf{Atributos:} nombre, funcionalidades\_hechas, funcionalidades\_devueltas
+			\item \textbf{Métodos:}
+				\begin{itemize}
+					\item \texttt{agregar\_funcionalidad()}: Asigna una nueva funcionalidad
+					\item \texttt{marcar\_devuelta()}: Marca una funcionalidad como devuelta
+					\item \texttt{agregar\_bug()}: Reporta un bug en una funcionalidad
+					\item \texttt{calcular\_salario()}: Calcula el salario aplicando penalizaciones
+					\item \texttt{mostrar\_resumen()}: Retorna un resumen del salario
+				\end{itemize}
+		\end{itemize}
+	
+	\item \textbf{Clase SistemaGestion:} Controla la interfaz y la lógica del sistema
+		\begin{itemize}
+			\item \textbf{Atributos:} diccionario de ingenieros, diccionario de funcionalidades, contadores
+			\item \textbf{Métodos:}
+				\begin{itemize}
+					\item \texttt{crear\_ingeniero()}: Registra un nuevo ingeniero
+					\item \texttt{crear\_funcionalidad()}: Genera una nueva funcionalidad con ID automático
+					\item \texttt{mostrar\_menu()}: Muestra las opciones disponibles
+					\item \texttt{ejecutar()}: Bucle principal del menú interactivo
+				\end{itemize}
+		\end{itemize}
+\end{enumerate}
+
+\subsection{Implementación en Python}
+A continuación se presenta el código completo de la solución:
+
+\begin{lstlisting}
+class Funcionalidad:
+    def __init__(self, id: str, valor_base: float = 10.0):
+        self.id: str = id
+        self.valor_base: float = valor_base
+        self.esta_devuelta: bool = False
+        self.bugs: list = []
+
+class Bug:
+    def __init__(self, id: str, complejidad: str):
+        self.id: str = id
+        self.complejidad: str = complejidad
+
+class Ingeniero:
+    def __init__(self, nombre: str):
+        self.nombre: str = nombre
+        self.funcionalidades_hechas: list[Funcionalidad] = []
+        self.funcionalidades_devueltas: list[Funcionalidad] = []
+
+    def agregar_funcionalidad(self, funcionalidad: Funcionalidad) -> None:
+        self.funcionalidades_hechas.append(funcionalidad)
+
+    def marcar_devuelta(self, id_funcionalidad: str) -> bool:
+        for func in self.funcionalidades_hechas:
+            if func.id == id_funcionalidad and not func.esta_devuelta:
+                func.esta_devuelta = True
+                self.funcionalidades_devueltas.append(func)
+                return True
+        return False
+
+    def agregar_bug(self, id_funcionalidad: str, id_bug: str, complejidad: str) -> bool:
+        for func in self.funcionalidades_hechas:
+            if func.id == id_funcionalidad:
+                func.bugs.append(Bug(id_bug, complejidad))
+                return True
+        return False
+
+    def calcular_salario(self) -> float:
+        total_funcionalidades = len(self.funcionalidades_hechas)
+        total_devueltas = len(self.funcionalidades_devueltas)
+
+        valor_bruto = total_funcionalidades * 10.0
+
+        if total_devueltas < 3:
+            penalizacion_devueltas = total_devueltas * 2.0
+        elif total_devueltas <= 6:
+            penalizacion_devueltas = total_devueltas * 3.0
+        else:
+            penalizacion_devueltas = total_devueltas * 4.0
+
+        penalizacion_bugs = 0.0
+        for func in self.funcionalidades_hechas:
+            for bug in func.bugs:
+                if bug.complejidad == "A":
+                    penalizacion_bugs += 1.0
+                elif bug.complejidad == "B":
+                    penalizacion_bugs += 3.0
+                elif bug.complejidad == "C":
+                    penalizacion_bugs += 5.0
+
+        return valor_bruto - penalizacion_devueltas - penalizacion_bugs
+
+    def mostrar_resumen(self) -> str:
+        return f"{self.nombre}: ${self.calcular_salario():.2f}"
+
+class SistemaGestion:
+    def __init__(self):
+        self.ingenieros: dict[str, Ingeniero] = {}
+        self.funcionalidades: dict[str, Funcionalidad] = {}
+        self.contador_func = 0
+        self.contador_bugs = 0
+
+    def crear_ingeniero(self, nombre: str) -> None:
+        if nombre not in self.ingenieros:
+            self.ingenieros[nombre] = Ingeniero(nombre)
+
+    def crear_funcionalidad(self) -> str:
+        self.contador_func += 1
+        id_func = f"FUNC-{self.contador_func:03d}"
+        func = Funcionalidad(id_func)
+        self.funcionalidades[id_func] = func
+        return id_func
+
+    def mostrar_menu(self) -> None:
+        print("\n" + "="*50)
+        print("SISTEMA DE GESTION DE INGENIEROS")
+        print("="*50)
+        print("1. Crear ingeniero")
+        print("2. Asignar funcionalidad a ingeniero")
+        print("3. Marcar funcionalidad como devuelta")
+        print("4. Reportar bug en funcionalidad")
+        print("5. Calcular salarios")
+        print("6. Salir")
+        print("-"*50)
+
+    def ejecutar(self) -> None:
+        while True:
+            self.mostrar_menu()
+            opcion = input("Seleccione una opcion: ")
+
+            if opcion == "1":
+                nombre = input("Nombre del ingeniero: ")
+                self.crear_ingeniero(nombre)
+                print(f"Ingeniero {nombre} creado")
+
+            elif opcion == "2":
+                if not self.ingenieros:
+                    print("Primero debe crear un ingeniero")
+                    continue
+
+                print("Ingenieros disponibles:")
+                for ing in self.ingenieros:
+                    print(f"- {ing}")
+
+                nombre = input("Nombre del ingeniero: ")
+                if nombre not in self.ingenieros:
+                    print("Ingeniero no existe")
+                    continue
+
+                id_func = self.crear_funcionalidad()
+                self.ingenieros[nombre].agregar_funcionalidad(self.funcionalidades[id_func])
+                print(f"Funcionalidad {id_func} asignada a {nombre}")
+
+            elif opcion == "3":
+                id_func = input("ID de la funcionalidad: ")
+                if id_func not in self.funcionalidades:
+                    print("Funcionalidad no existe")
+                    continue
+
+                for ing in self.ingenieros.values():
+                    if ing.marcar_devuelta(id_func):
+                        print(f"Funcionalidad {id_func} marcada como devuelta")
+                        break
+                else:
+                    print("Funcionalidad no encontrada en ningun ingeniero")
+
+            elif opcion == "4":
+                id_func = input("ID de la funcionalidad: ")
+                if id_func not in self.funcionalidades:
+                    print("Funcionalidad no existe")
+                    continue
+
+                print("Complejidades: A (10%), B (30%), C (50%)")
+                complejidad = input("Complejidad del bug (A/B/C): ").upper()
+                if complejidad not in ["A", "B", "C"]:
+                    print("Complejidad invalida")
+                    continue
+
+                self.contador_bugs += 1
+                id_bug = f"BUG-{self.contador_bugs:03d}"
+
+                for ing in self.ingenieros.values():
+                    if ing.agregar_bug(id_func, id_bug, complejidad):
+                        print(f"Bug {id_bug} reportado en {id_func}")
+                        break
+                else:
+                    print("Funcionalidad no encontrada")
+
+            elif opcion == "5":
+                if not self.ingenieros:
+                    print("No hay ingenieros registrados")
+                    continue
+
+                print("\n" + "="*50)
+                print("RESULTADOS MENSUALES")
+                print("="*50)
+
+                salarios = []
+                for ing in self.ingenieros.values():
+                    salario = ing.calcular_salario()
+                    salarios.append((ing.nombre, salario))
+                    print(f"{ing.nombre}: ${salario:.2f}")
+
+                if len(salarios) >= 2:
+                    mayor = max(salarios, key=lambda x: x[1])
+                    print("-"*50)
+                    print(f"El ingeniero que mas gano fue {mayor[0]} con ${mayor[1]:.2f}")
+                print("="*50)
+
+            elif opcion == "6":
+                print("Saliendo del sistema...")
+                break
+
+            else:
+                print("Opcion invalida")
+
+if __name__ == "__main__":
+    sistema = SistemaGestion()
+    sistema.ejecutar()
+\end{lstlisting}
+
+\subsection{Ejecución y Pruebas}
+El programa se ejecutó simulando un escenario con dos ingenieros:
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{ejecucion_ingenieros.png}
+	\caption{Ejecución del sistema de gestión de ingenieros}
+	\label{fig:ejecucion}
+\end{figure}
+
+\section{Dificultades Encontradas}
+
+Durante el desarrollo del ejercicio se presentaron dificultades que fueron evaluadas en una escala de 1 a 10, donde 1 representa "sin ninguna dificultad" y 10 representa "extremadamente difícil". 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|m{5cm}|c|m{8cm}|}
+\hline
+\textbf{Dificultad} & \textbf{Rating} & \textbf{Solución} \\
+\hline
+Diseño de clases y relaciones & 1 & Se identificaron claramente las entidades (Funcionalidad, Bug, Ingeniero) y sus relaciones, implementando una estructura coherente de agregación. \\
+\hline
+Cálculo de penalizaciones & 1 & Se implementaron condicionales simples siguiendo exactamente las especificaciones del enunciado. \\
+\hline
+Gestión de IDs automáticos & 1 & Se utilizaron contadores y formato f-string con zero-padding para generar IDs secuenciales. \\
+\hline
+Menú interactivo & 1 & Se implementó un bucle while con condicionales if-elif para manejar las opciones del usuario. \\
+\hline
+Búsqueda de funcionalidades & 1 & Se utilizaron bucles for con break y else para buscar en los ingenieros y manejar casos no encontrados. \\
+\hline
+Determinación del mayor salario & 1 & Se usó la función max() con key lambda para encontrar el ingeniero con mayor salario. \\
+\hline
+\end{tabular}
+\caption{Tabla de dificultades con ratings}
+\label{tab:dificultades}
+\end{table}
+
+\subsection{Análisis de los Ratings}
+Todos los aspectos del desarrollo recibieron una calificación de 1 en la escala de dificultad debido a:
+
+\begin{itemize}
+	\item \textbf{Estructura clara:} El problema se presta naturalmente para un diseño orientado a objetos con clases bien definidas.
+	
+	\item \textbf{Lógica simple:} Las penalizaciones son lineales y fáciles de implementar con condicionales básicos.
+	
+	\item \textbf{Generación de IDs:} Python ofrece excelentes herramientas de formato de strings para este propósito.
+	
+	\item \textbf{Interfaz de usuario:} Un menú de consola es la forma más simple de interacción usuario-programa.
+	
+	\item \textbf{Búsqueda de elementos:} Los bucles y estructuras de datos de Python hacen trivial la búsqueda en colecciones.
+	
+	\item \textbf{Comparaciones:} La función \texttt{max()} con lambda simplifica enormemente encontrar el máximo en una lista de tuplas.
+\end{itemize}
+
+\section{Conclusiones}
+El programa desarrollado cumple satisfactoriamente con todos los requisitos del ejercicio: permite gestionar ingenieros, asignar funcionalidades, marcar devoluciones, reportar bugs y calcular salarios con las penalizaciones especificadas.
+
+La implementación orientada a objetos demuestra buenas prácticas de programación al encapsular la lógica de cada entidad en su propia clase. Las relaciones entre clases reflejan fielmente el dominio del problema:
+
+\begin{itemize}
+	\item Un \textbf{Ingeniero} tiene muchas \textbf{Funcionalidades}
+	\item Una \textbf{Funcionalidad} puede tener muchos \textbf{Bugs}
+	\item El \textbf{SistemaGestion} coordina todas las operaciones
+\end{itemize}
+
+El menú interactivo proporciona una interfaz amigable para que el usuario pueda realizar todas las operaciones necesarias. La generación automática de IDs (FUNC-001, BUG-001) facilita el seguimiento de cada elemento en el sistema.
+
+La evaluación de dificultades con rating 1 confirma que el ejercicio es apropiado para practicar conceptos de Programación Orientada a Objetos, manejo de colecciones, interacción con el usuario y lógica de negocio, sin presentar obstáculos significativos para su realización.
+
+Este ejercicio permitió practicar conceptos fundamentales como clases, objetos, encapsulamiento, relaciones entre clases, generación de IDs, menús interactivos y cálculos con condicionales, aplicados a un sistema de gestión de recursos humanos simplificado.
+
+\end{document}
